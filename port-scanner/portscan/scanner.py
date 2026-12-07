@@ -5,12 +5,22 @@ from __future__ import annotations
 import asyncio
 import errno
 import socket
+import sys
 import time
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from typing import Iterable
 
 from .targets import Target
+
+
+# Windows retries a SYN that was answered with RST for about two seconds before it
+# reports "connection refused", so a shorter timeout would mislabel closed ports as
+# filtered there.
+DEFAULT_TIMEOUT = 3.0 if sys.platform == "win32" else 1.0
+
+# ECONNREFUSED on POSIX; WSAECONNREFUSED and ERROR_CONNECTION_REFUSED on Windows.
+_REFUSED_WINERRORS = {10061, 1225}
 
 
 class PortState(str, Enum):
@@ -74,7 +84,7 @@ async def probe(
     address: str,
     port: int,
     *,
-    timeout: float = 1.0,
+    timeout: float = DEFAULT_TIMEOUT,
     banner: bool = False,
 ) -> PortResult:
     """Attempt a full TCP handshake with ``address:port`` and classify the result."""
@@ -89,7 +99,8 @@ async def probe(
         return PortResult(port, PortState.CLOSED, service_name(port))
     except OSError as exc:
         # Unreachable networks and similar errors mean we could not tell.
-        state = PortState.CLOSED if exc.errno == errno.ECONNREFUSED else PortState.FILTERED
+        refused = exc.errno == errno.ECONNREFUSED or getattr(exc, "winerror", None) in _REFUSED_WINERRORS
+        state = PortState.CLOSED if refused else PortState.FILTERED
         return PortResult(port, state, service_name(port))
 
     latency = round((time.perf_counter() - start) * 1000, 2)
@@ -106,7 +117,7 @@ async def scan_host(
     target: Target,
     ports: Iterable[int],
     *,
-    timeout: float = 1.0,
+    timeout: float = DEFAULT_TIMEOUT,
     concurrency: int = 200,
     banner: bool = False,
     semaphore: asyncio.Semaphore | None = None,
@@ -125,7 +136,7 @@ async def scan(
     targets: list[Target],
     ports: list[int],
     *,
-    timeout: float = 1.0,
+    timeout: float = DEFAULT_TIMEOUT,
     concurrency: int = 200,
     banner: bool = False,
 ) -> ScanReport:

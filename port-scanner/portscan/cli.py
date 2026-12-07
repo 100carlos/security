@@ -8,7 +8,7 @@ import sys
 
 from . import __version__
 from .output import FORMATTERS
-from .scanner import scan
+from .scanner import DEFAULT_TIMEOUT, scan
 from .targets import COMMON_PORTS, AuthorizationError, TargetError, expand_targets, parse_ports
 
 ETHICS_NOTICE = (
@@ -27,7 +27,10 @@ def build_parser() -> argparse.ArgumentParser:
     ports = parser.add_mutually_exclusive_group()
     ports.add_argument("-p", "--ports", help="ports to scan, e.g. 22,80,8000-8100 (default: --top)")
     ports.add_argument("--top", action="store_true", help="scan a built-in list of common ports")
-    parser.add_argument("-t", "--timeout", type=float, default=1.0, help="seconds per connection (default: 1.0)")
+    parser.add_argument(
+        "-t", "--timeout", type=float, default=DEFAULT_TIMEOUT,
+        help=f"seconds per connection (default: {DEFAULT_TIMEOUT}; longer on Windows)",
+    )
     parser.add_argument("-c", "--concurrency", type=int, default=200, help="max simultaneous connections (default: 200)")
     parser.add_argument("-b", "--banner", action="store_true", help="read a short service banner from open ports")
     parser.add_argument("-o", "--output", choices=sorted(FORMATTERS), default="table", help="output format")

@@ -9,6 +9,10 @@ from portscan.targets import Target
 
 LOCAL = Target("localhost", "127.0.0.1")
 
+# Windows retries a refused SYN for about two seconds before reporting "connection
+# refused", so tests that expect a closed port need a timeout longer than that.
+CLOSED_TIMEOUT = 5
+
 
 def test_probe_open_port(run, banner_server):
     result = run(probe("127.0.0.1", banner_server.port, timeout=1))
@@ -23,7 +27,7 @@ def test_probe_grabs_banner(run, banner_server):
 
 
 def test_probe_closed_port(run, closed_port):
-    result = run(probe("127.0.0.1", closed_port, timeout=1))
+    result = run(probe("127.0.0.1", closed_port, timeout=CLOSED_TIMEOUT))
     assert result.state is PortState.CLOSED
 
 
@@ -46,7 +50,7 @@ def test_probe_unreachable_is_filtered(run, monkeypatch):
 
 
 def test_scan_mixed_ports(run, banner_server, closed_port):
-    report = run(scan([LOCAL], [closed_port, banner_server.port], timeout=1, concurrency=5))
+    report = run(scan([LOCAL], [closed_port, banner_server.port], timeout=CLOSED_TIMEOUT, concurrency=5))
     [host] = report.hosts
     states = {p.port: p.state for p in host.ports}
     assert states == {banner_server.port: PortState.OPEN, closed_port: PortState.CLOSED}
@@ -56,13 +60,23 @@ def test_scan_mixed_ports(run, banner_server, closed_port):
 
 
 def test_scan_respects_concurrency_one(run, banner_server, closed_port):
-    report = run(scan([LOCAL], [closed_port, banner_server.port], timeout=1, concurrency=1))
+    report = run(scan([LOCAL], [closed_port, banner_server.port], timeout=CLOSED_TIMEOUT, concurrency=1))
     assert len(report.hosts[0].open_ports) == 1
 
 
 def test_scan_rejects_bad_concurrency(run):
     with pytest.raises(ValueError):
         run(scan([LOCAL], [80], concurrency=0))
+
+
+def test_probe_windows_refused_error_is_closed(run, monkeypatch):
+    async def refused(host, port):
+        err = OSError("The remote computer refused the network connection")
+        err.winerror = 1225
+        raise err
+
+    monkeypatch.setattr(asyncio, "open_connection", refused)
+    assert run(probe("127.0.0.1", 81, timeout=1)).state is PortState.CLOSED
 
 
 def test_service_name_known_and_unknown():
@@ -74,7 +88,7 @@ def test_service_name_known_and_unknown():
 class TestOutput:
     @pytest.fixture
     def report(self, run, banner_server, closed_port):
-        return run(scan([LOCAL], [closed_port, banner_server.port], timeout=1, banner=True))
+        return run(scan([LOCAL], [closed_port, banner_server.port], timeout=CLOSED_TIMEOUT, banner=True))
 
     def test_table_shows_only_open_by_default(self, report, banner_server, closed_port):
         text = to_table(report)
@@ -101,5 +115,5 @@ class TestOutput:
         assert len(to_csv(report, show_all=True).strip().splitlines()) == 3
 
     def test_table_no_open_ports(self, run, closed_port):
-        report = run(scan([LOCAL], [closed_port], timeout=1))
+        report = run(scan([LOCAL], [closed_port], timeout=CLOSED_TIMEOUT))
         assert "All 1 scanned ports are closed or filtered." in to_table(report)

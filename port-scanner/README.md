@@ -56,7 +56,7 @@ portscan [-h] [-p PORTS | --top] [-t TIMEOUT] [-c CONCURRENCY] [-b]
 | --- | --- |
 | `-p, --ports` | Ports to scan, e.g. `22,80,8000-8100`. Default: the `--top` list |
 | `--top` | Scan a built-in list of 32 common ports |
-| `-t, --timeout` | Seconds to wait for each connection (default `1.0`) |
+| `-t, --timeout` | Seconds to wait for each connection (default `1.0`, or `3.0` on Windows) |
 | `-c, --concurrency` | Maximum simultaneous connections (default `200`) |
 | `-b, --banner` | Read up to 256 bytes from open ports to identify the service |
 | `-o, --output` | `table` (default), `json` or `csv` |
@@ -118,6 +118,10 @@ An `asyncio.Semaphore` limits how many connections are in flight at once, so a s
 thousands of ports stays fast without exhausting file descriptors. With `-b`, the scanner
 waits briefly for the service to speak first (SSH, SMTP, FTP and many others send a
 greeting) and records the first line.
+
+On Windows, the TCP stack retries a connection that was refused (answered with RST) for
+about two seconds before giving up. That is why the default timeout is 3 seconds there:
+with a shorter timeout, closed ports would be reported as filtered.
 
 A connect scan is easy to detect and is logged by most services, unlike the "half-open"
 SYN scans that tools like Nmap can do with raw sockets. That trade-off keeps this tool
