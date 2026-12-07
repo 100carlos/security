@@ -29,7 +29,7 @@ $ python -m phishdetect scan http://paypal.com.secure-login.xyz/verify/account.p
 ```bash
 cd phishing-url-detector
 python -m phishdetect scan https://github.com/login "http://203.0.113.7:8080/office365/login.php"
-python -m phishdetect scan --file data/demo_urls.txt
+python -m phishdetect scan --file data/demo_urls.list
 python -m phishdetect scan --json https://bit.ly/3xYzAbC          # machine-readable
 python -m phishdetect scan --fail-on phishing "$URL" || echo blocked  # exit 1 on a hit
 
@@ -100,7 +100,7 @@ Largest learned weights in the shipped model: `brand_impersonation` (+1.79), `is
 ## Sample data
 
 - `data/sample_urls.csv`: 500 labelled URLs (250 benign, 250 phishing).
-- `data/demo_urls.txt`: a short mixed list for demos.
+- `data/demo_urls.list`: a short mixed list for demos.
 
 The phishing URLs are **synthetic**. They follow patterns from public phishing feeds, but the hostnames are generated, and IP examples use the reserved documentation ranges where hand-written. Do not visit them. The benign side includes hard negatives (real login pages, OAuth URLs, GitHub Pages sites, shortener links) so the model cannot simply learn "contains *login* means phishing".
 

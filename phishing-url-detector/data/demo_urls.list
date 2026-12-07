@@ -1,4 +1,4 @@
-# Mixed demo list for `phishdetect scan --file data/demo_urls.txt`.
+# Mixed demo list (not .txt, so the repo link checker never requests these hosts) for `phishdetect scan --file data/demo_urls.list`.
 # Phishing-style entries are synthetic or use reserved documentation ranges. Do not visit them.
 https://www.paypal.com/signin
 https://github.com/login
