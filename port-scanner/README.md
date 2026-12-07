@@ -155,4 +155,4 @@ they never touch the network.
 
 ## License
 
-MIT
+Apache 2.0, the same as the rest of this repository (see `LICENSE.txt`).
