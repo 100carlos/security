@@ -1,0 +1,12 @@
+# Mixed demo list (not .txt, so the repo link checker never requests these hosts) for `phishdetect scan --file data/demo_urls.list`.
+# Phishing-style entries are synthetic or use reserved documentation ranges. Do not visit them.
+https://www.paypal.com/signin
+https://github.com/login
+https://en.wikipedia.org/wiki/Phishing
+http://paypal.com.secure-login.xyz/verify/account.php
+http://203.0.113.7:8080/office365/login.php
+http://apple.com@icloud-unlock.tk/verify
+https://www.paypa1.com/signin/confirm
+http://xn--pypal-4ve.com/login
+https://bit.ly/3xYzAbC
+http://www.mapleorbit.com/wp-includes/js/docusign/verify/index.php

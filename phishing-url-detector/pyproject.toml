@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phishdetect"
+version = "0.1.0"
+description = "Explainable phishing URL detector: lexical heuristics + from-scratch logistic regression"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+phishdetect = "phishdetect.cli:main"
+
+[tool.setuptools]
+packages = ["phishdetect"]
+
+[tool.setuptools.package-data]
+phishdetect = ["model.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
